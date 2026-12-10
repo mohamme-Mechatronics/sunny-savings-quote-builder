@@ -1,22 +1,28 @@
-/*
- * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
- * - Keep every @import in this top block, above @theme and the rest of the file. Install an
- *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
- *   build resolves @import from the filesystem. Load those with a <link> in the head() of
- *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
- */
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url("/files/fonts--cairo-ar.woff2") format("woff2");
+  unicode-range: U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC;
+}
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url("/files/fonts--cairo-la.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2212;
+}
+
 /*
  * Design system definition.
- *
- * The design lives in this file: oklch color tokens on the shadcn variables
- * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
- * new tokens as needed, font tokens, and custom styles and animations.
  *
  * The @theme inline block maps CSS custom properties to Tailwind utility
  * classes (e.g. --color-primary -> bg-primary, text-primary).
@@ -109,7 +115,6 @@
 }
 
 .dark {
-  color-scheme: dark;
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
   --card: oklch(0.208 0.042 265.755);
@@ -153,4 +158,209 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+}
+
+/* Rafal theme: charcoal + Rafal crimson (#B5333B) — one accent colour */
+:root {
+  --background: oklch(0.988 0.003 265);
+  --foreground: oklch(0.24 0.012 265);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.24 0.012 265);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.24 0.012 265);
+  --primary: oklch(0.5 0.16 22);
+  --primary-foreground: oklch(0.99 0.005 20);
+  --ink: oklch(0.2 0.012 265);
+  --ink-foreground: oklch(0.98 0.004 265);
+  --s-purple: oklch(0.5 0.16 22);
+  --s-green: oklch(0.5 0.16 22);
+  --s-blue: oklch(0.5 0.012 265);
+  --s-gray: oklch(0.5 0.012 265);
+  --secondary: oklch(0.95 0.006 265);
+  --secondary-foreground: oklch(0.3 0.015 265);
+  --muted: oklch(0.955 0.005 265);
+  --muted-foreground: oklch(0.52 0.012 265);
+  --accent: oklch(0.5 0.16 22);
+  --accent-foreground: oklch(0.99 0.005 20);
+  --border: oklch(0.9 0.008 265);
+  --input: oklch(0.9 0.008 265);
+  --ring: oklch(0.5 0.16 22);
+  --bubble-in: oklch(1 0 0);
+  --bubble-out: oklch(0.93 0.012 265);
+  --bubble-agent: oklch(0.94 0.05 22);
+  --chat-bg: oklch(0.95 0.006 265);
+  --st-quote: oklch(0.93 0.07 22);
+  --st-quote-fg: oklch(0.45 0.11 22);
+  --st-buy: oklch(0.92 0.08 22);
+  --st-buy-fg: oklch(0.45 0.13 22);
+  --st-human: oklch(0.9 0.09 22);
+  --st-human-fg: oklch(0.42 0.14 22);
+  --st-cod: oklch(0.93 0.03 22);
+  --st-cod-fg: oklch(0.42 0.04 22);
+  --st-sld: oklch(0.92 0.05 22);
+  --st-sld-fg: oklch(0.45 0.09 22);
+  --chart-1: oklch(0.72 0.15 22);
+  --chart-2: oklch(0.55 0.11 22);
+  --chart-3: oklch(0.4 0.06 22);
+  --chart-4: oklch(0.82 0.12 22);
+  --chart-5: oklch(0.65 0.02 22);
+  --sidebar: oklch(0.98 0.004 265);
+  --sidebar-foreground: oklch(0.24 0.012 265);
+  --sidebar-primary: oklch(0.5 0.16 22);
+  --sidebar-primary-foreground: oklch(0.99 0.005 20);
+  --sidebar-accent: oklch(0.95 0.006 265);
+  --sidebar-accent-foreground: oklch(0.3 0.015 265);
+  --sidebar-border: oklch(0.9 0.008 265);
+  --sidebar-ring: oklch(0.5 0.16 22);
+}
+.dark {
+  --background: oklch(0.17 0.01 265);
+  --foreground: oklch(0.94 0.008 265);
+  --card: oklch(0.22 0.012 265);
+  --card-foreground: oklch(0.94 0.008 265);
+  --popover: oklch(0.22 0.012 265);
+  --popover-foreground: oklch(0.94 0.008 265);
+  --primary: oklch(0.5 0.16 22);
+  --primary-foreground: oklch(0.99 0.005 20);
+  --ink: oklch(0.14 0.01 265);
+  --ink-foreground: oklch(0.98 0.004 265);
+  --s-purple: oklch(0.5 0.16 22);
+  --s-green: oklch(0.5 0.16 22);
+  --s-blue: oklch(0.65 0.02 22);
+  --s-gray: oklch(0.62 0.02 22);
+  --secondary: oklch(0.28 0.012 265);
+  --secondary-foreground: oklch(0.92 0.01 265);
+  --muted: oklch(0.26 0.012 265);
+  --muted-foreground: oklch(0.7 0.012 265);
+  --accent: oklch(0.5 0.16 22);
+  --accent-foreground: oklch(0.99 0.005 20);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.5 0.16 22);
+  --bubble-in: oklch(0.26 0.012 265);
+  --bubble-out: oklch(0.34 0.02 265);
+  --bubble-agent: oklch(0.36 0.05 22);
+  --chat-bg: oklch(0.15 0.01 265);
+  --st-quote: oklch(0.35 0.07 22);
+  --st-quote-fg: oklch(0.88 0.1 22);
+  --st-buy: oklch(0.35 0.07 22);
+  --st-buy-fg: oklch(0.88 0.1 22);
+  --st-human: oklch(0.35 0.09 22);
+  --st-human-fg: oklch(0.9 0.09 22);
+  --st-cod: oklch(0.35 0.03 22);
+  --st-cod-fg: oklch(0.88 0.04 22);
+  --st-sld: oklch(0.35 0.05 22);
+  --st-sld-fg: oklch(0.88 0.07 22);
+  --chart-1: oklch(0.75 0.14 22);
+  --chart-2: oklch(0.6 0.1 22);
+  --chart-3: oklch(0.45 0.05 22);
+  --chart-4: oklch(0.85 0.11 22);
+  --chart-5: oklch(0.68 0.02 22);
+  --sidebar: oklch(0.2 0.012 265);
+  --sidebar-foreground: oklch(0.94 0.008 265);
+  --sidebar-primary: oklch(0.5 0.16 22);
+  --sidebar-primary-foreground: oklch(0.99 0.005 20);
+  --sidebar-accent: oklch(0.28 0.012 265);
+  --sidebar-accent-foreground: oklch(0.92 0.01 265);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.5 0.16 22);
+}
+@theme inline {
+  --color-bubble-in: var(--bubble-in);
+  --color-bubble-out: var(--bubble-out);
+  --color-bubble-agent: var(--bubble-agent);
+  --color-chat-bg: var(--chat-bg);
+  --color-wa-bar: oklch(0.17 0.008 265);
+  --color-wa-bot: oklch(0.27 0.006 265);
+  --color-wa-me: oklch(0.38 0.07 22);
+  --color-wa-agent: oklch(0.5 0.11 22);
+  --color-wa-text: oklch(0.97 0.003 265);
+  --color-wa-muted: oklch(0.75 0.01 265);
+  --color-wa-link: oklch(0.72 0.13 22);
+  --color-wa-line: oklch(0.38 0.008 265);
+  --color-wa-mic: oklch(0.58 0.15 22);
+  --color-phone: oklch(0.12 0.008 265);
+  --color-st-quote: var(--st-quote);
+  --color-st-quote-fg: var(--st-quote-fg);
+  --color-st-buy: var(--st-buy);
+  --color-st-buy-fg: var(--st-buy-fg);
+  --color-st-human: var(--st-human);
+  --color-st-human-fg: var(--st-human-fg);
+  --color-st-cod: var(--st-cod);
+  --color-st-cod-fg: var(--st-cod-fg);
+  --color-st-sld: var(--st-sld);
+  --color-st-sld-fg: var(--st-sld-fg);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-s-purple: var(--s-purple);
+  --color-s-green: var(--s-green);
+  --color-s-blue: var(--s-blue);
+  --color-s-gray: var(--s-gray);
+  --color-s-red: var(--primary);
+  --font-sans: "Cairo", system-ui, sans-serif;
+  --font-brand: "Cairo", system-ui, sans-serif;
+}
+
+body {
+  background-image: radial-gradient(ellipse 80% 40% at 50% -10%, color-mix(in oklab, var(--muted-foreground) 7%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+@utility glass-nav {
+  background: color-mix(in oklab, var(--card) 78%, transparent);
+  backdrop-filter: blur(16px) saturate(150%);
+  border-bottom: 1px solid color-mix(in oklab, var(--accent) 25%, var(--border));
+}
+@utility card-elevated {
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--ink) 6%, transparent), 0 12px 32px -16px color-mix(in oklab, var(--primary) 28%, transparent);
+}
+/* thin solar-gold rule — used on the bar edges */
+@utility edge-rule {
+  background-image: linear-gradient(90deg, transparent 0%, var(--accent) 38%, var(--accent) 62%, transparent 100%);
+}
+/* hidden side drawer: panel slides in from the right, backdrop fades in */
+@utility drawer-in {
+  animation: tamken-drawer 0.22s ease-out;
+}
+@utility overlay-in {
+  animation: tamken-fade 0.2s ease-out;
+}
+@keyframes tamken-drawer {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes tamken-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@utility rafal-backdrop {
+  background:
+    radial-gradient(60rem 30rem at 100% 0%, color-mix(in oklab, var(--primary) 14%, transparent), transparent 70%),
+    radial-gradient(40rem 24rem at 0% 100%, color-mix(in oklab, var(--primary) 9%, transparent), transparent 70%),
+    var(--background);
+}
+
+@media (max-width: 768px) {
+  input, select, textarea { font-size: 16px !important; }
+}
+/* Normal vertical page scrolling: clip sideways overflow without turning html/body into
+   separate scroll containers, which can freeze touch scrolling on phones. */
+html, body {
+  overflow-x: clip;
+  overflow-y: visible;
+  max-width: 100%;
+  height: auto;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+html { overscroll-behavior-y: none; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+#lovable-badge {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  opacity: 0 !important;
 }

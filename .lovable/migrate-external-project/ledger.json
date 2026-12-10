@@ -1,0 +1,103 @@
+{
+  "source": "https://github.com/mohamme-Mechatronics/rafal-quotes.git",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "src",
+      "outcome": "preserve Arabic catalog, quote builder, presets and exports",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "schema",
+      "source": "historical drizzle migrations",
+      "outcome": "Unused by current app; active store is IndexedDB",
+      "status": "not_applicable",
+      "next_action": null
+    },
+    {
+      "capability": "records",
+      "source": "seed-catalog.json",
+      "outcome": "131 sanitized bundled catalog rows imported; saved quotes and customers on original devices are not included",
+      "status": "partially_verified",
+      "next_action": "Supply an existing device data export if those records must transfer"
+    },
+    {
+      "capability": "auth identities",
+      "source": "active routes and local-db",
+      "outcome": "No sign-in or user identities in active app",
+      "status": "not_applicable",
+      "next_action": null
+    },
+    {
+      "capability": "authorization",
+      "source": "active local-db",
+      "outcome": "Single-device app; no server access boundary",
+      "status": "not_applicable",
+      "next_action": null
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "public/datasheets, fonts and brand",
+      "outcome": "Preserve through project assets",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "external providers",
+      "source": "WhatsApp link and Web Share",
+      "outcome": "PDF download verified; WhatsApp and native share preserved, recipient delivery not exercised; source direct attachment sending remains unavailable",
+      "status": "partially_verified",
+      "next_action": "Verify sharing on intended device with a recipient"
+    },
+    {
+      "capability": "public endpoints",
+      "source": "src/routes",
+      "outcome": "No API routes detected",
+      "status": "not_applicable",
+      "next_action": null
+    },
+    {
+      "capability": "callbacks",
+      "source": "source",
+      "outcome": "None used",
+      "status": "not_applicable",
+      "next_action": null
+    },
+    {
+      "capability": "webhooks",
+      "source": "source",
+      "outcome": "None used",
+      "status": "not_applicable",
+      "next_action": null
+    },
+    {
+      "capability": "schedules",
+      "source": "source",
+      "outcome": "None used",
+      "status": "not_applicable",
+      "next_action": null
+    },
+    {
+      "capability": "secrets",
+      "source": "active app",
+      "outcome": "No secret-backed calls; source environment excluded",
+      "status": "not_applicable",
+      "next_action": null
+    },
+    {
+      "capability": "cutover",
+      "source": "PWA and new origin",
+      "outcome": "Existing browser data stays at original origin; offline publish verification pending",
+      "status": "pending",
+      "next_action": "Publish and verify installation/offline reopening"
+    },
+    {
+      "capability": "verification",
+      "source": "source tests and preview",
+      "outcome": "182 tests passed; catalog create/read/update/delete, quote save and customer readback, valid A4 PDF download, desktop and mobile rendering verified without browser errors",
+      "status": "verified",
+      "next_action": null
+    }
+  ]
+}

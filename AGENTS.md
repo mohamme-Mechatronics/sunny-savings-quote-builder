@@ -22,9 +22,22 @@ use the editor.
 - **AI gateway.** Keep model calls on Lovable's gateway, and keep
   `LOVABLE_API_KEY` out of browser code.
 - **Connectors.** Lovable provides native connectors. `list_connectors` shows
-  which are enabled; `get_connector_setup_url` only returns the dashboard link. When a
+  which are enabled; `add_connector` only returns the dashboard link. When a
   connector is enabled, calls go through the connector gateway and need
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Imported application
+- Keep the target TanStack runtime and pinned framework dependencies; import feature modules without source platform bootstrap or unused integrations to avoid runtime drift.
+- Keep browser storage access inside browser execution paths; this imported app is an offline, single-device quote tool with no active server database or authentication.
+- Store imported media as project asset pointers and cache required stationery/fonts for offline exports; binary repository copies would inflate Git history.
+- Precache app images and export fonts from src/data/offline-assets.json with the generated Workbox worker; first offline quote export must not depend on previously viewing its assets.
+- Register the app-shell worker only through src/lib/pwa.ts and show readiness only after worker installation and start-page caching; previews must never register it.
+- Page navigations stay NetworkFirst, but the worker treats any host response of 400+ as a failure and serves the saved start page; a missing or unpublished site must never replace the installed app with an error page.
+- Paint quote stationery from cached data URLs directly onto export canvases at measured image positions; Safari can omit nested images inside SVG foreignObject.
+- Ship new catalog items in both data/catalog/*.json (price source of truth, tested in the user's supplied currency: SAR or explicitly USD) and src/data/seed-catalog.json; local-db adds missing seed rows to an already-installed device and remembers deleted keys so removed items never come back. This preserves supplied prices without double conversion.
+- List one catalog row in several sections through src/lib/catalog-sections.ts (EXTRA_SECTIONS); never duplicate the row, so the item keeps a single price and a single quote line.
+- HITHIUM racks live in data/catalog/hithium-hv-racks.json as copies of the EVE racks (RACK_HITHIUM_* keys); the racks section splits them with cell buttons via rackCellOk in QuoteBuilder — keeps each cell type a separate quote line.
+- Keep PDF Arabic and English company-name mappings keyed by the same brand selection so both headings change together without changing stationery or other quote content.
