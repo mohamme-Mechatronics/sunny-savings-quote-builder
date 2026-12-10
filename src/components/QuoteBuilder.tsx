@@ -40,6 +40,10 @@ let CUR: { c: Cur; rate: number } = { c: "USD", rate: 1 };
 export type Brand = "rafal" | "jawbi";
 export const BRANDS: Record<Brand, string> = { rafal: "رافــــــــال", jawbi: "الجوبي" };
 const ENGLISH_BRANDS: Record<Brand, string> = { rafal: "Rafal", jawbi: "AL-Jobi" };
+const BRAND_TELS: Record<Brand, string> = {
+  rafal: "784127775 – 784127774 – 02356987",
+  jawbi: "779222268 – 778222290 – 01222290",
+};
 let BRAND: Brand = "rafal";
 const usd = (n: number) => { const v = n * CUR.rate; return CUR.c === "USD" ? "$" + v.toLocaleString("en-US", { maximumFractionDigits: 2 }) : v.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " " + CURS[CUR.c].sym; };
 // Racks section: EVE and HITHIUM rack rows are shown under their own cell button; other racks show under both.
@@ -218,7 +222,7 @@ export const inverterChoices = (opts: Preset[]): InvChoice[] => {
   return [...m.values()].sort((a, b) => a.kw - b.kw);
 };
 
-export function quoteBody(no: string, cust: { name: string; phone: string; city: string }, lines: Line[], notes: string, showSpecs = true) {
+export function quoteBody(no: string, cust: { name: string; phone: string; city: string }, lines: Line[], notes: string, showSpecs = true, brand: Brand = BRAND) {
   const total = lines.reduce((s, l) => s + l.price * l.qty, 0);
   const o = location.origin;
   const d = new Date();
@@ -287,7 +291,7 @@ export function quoteBody(no: string, cust: { name: string; phone: string; city:
   .qt .ft .meta{border-top:1px solid currentColor;padding:.4mm 1.5mm;font-size:7px;text-align:center}
   .qt .ft .meta-row{display:flex;align-items:center;justify-content:space-between;gap:2mm}
   .qt .ft .meta-row>span{white-space:nowrap}`;
-  const html = `<div class="qt"><div class="head-card"><img class="hdr" src="${o}/files/quote-header.jpg"><div class="brand ar"><div><b>${BRANDS[BRAND]}</b>&nbsp;للتجارة والطاقة المتجددة</div><div class="tag">أنظمة الطاقة الشمسية · الكترونيات · غطاسات · كهربائيات</div><div class="tel">للتواصل: <span class="ltr">784127775 – 784127774 – 02356987</span></div></div><div class="brand en"><div><b>${ENGLISH_BRANDS[BRAND]}</b>&nbsp;Trading &amp; Renewable Energy</div><div class="tag">Solar Energy Systems · Electronics · Pumps · Electrical Materials</div><div class="tel">Contact: <span class="ltr">784127775 – 784127774 – 02356987</span></div></div></div>
+  const html = `<div class="qt"><div class="head-card"><img class="hdr" src="${o}/files/quote-header.jpg"><div class="brand ar"><div><b>${BRANDS[brand]}</b>&nbsp;للتجارة والطاقة المتجددة</div><div class="tag">أنظمة الطاقة الشمسية · الكترونيات · غطاسات · كهربائيات</div><div class="tel">للتواصل: <span class="ltr">${BRAND_TELS[brand]}</span></div></div><div class="brand en"><div><b>${ENGLISH_BRANDS[brand]}</b>&nbsp;Trading &amp; Renewable Energy</div><div class="tag">Solar Energy Systems · Electronics · Pumps · Electrical</div><div class="tel">Contact: <span class="ltr">${BRAND_TELS[brand]}</span></div></div></div>
   <table class="info"><colgroup><col style="width:43%"><col style="width:31%"><col style="width:26%"></colgroup><tbody>
   <tr><td class="cd">الأخــوة / ${esc(cust.name || "...........")}</td><td class="ml">عملة العرض :</td><td class="mv">${esc(CURS[CUR.c].name)}</td></tr>
   <tr><td class="cd">الموقع : ${esc(cust.city || "—")}</td><td class="ml">تاريخ عرض السعر :</td><td class="mv">${ltr(date)}</td></tr>
@@ -584,7 +588,14 @@ export function QuoteBuilder({ pw, initialCustomerId, openQuoteId, onOpened }: {
     const c = customers.find((x) => x.id === id);
     if (c) setCust({ name: c.name ?? "", phone: c.phone.startsWith("name:") ? "" : c.phone, city: c.city ?? "" });
   };
-  if (custId && !cust.phone) { const c = customers.find((x) => x.id === custId); if (c) setCust({ name: c.name ?? "", phone: c.phone.startsWith("name:") ? "" : c.phone, city: c.city ?? "" }); }
+  if (custId && !cust.phone) {
+    const c = customers.find((x) => x.id === custId);
+    if (c) {
+      const next = { name: c.name ?? "", phone: c.phone.startsWith("name:") ? "" : c.phone, city: c.city ?? "" };
+      // A name-only customer keeps an empty phone, so re-setting it on every render would loop forever.
+      if (cust.name !== next.name || cust.phone !== next.phone || cust.city !== next.city) setCust(next);
+    }
+  }
 
   const [no, setNo] = useState<string | null>(null);
   const editRef = useRef<string | null>(null);
