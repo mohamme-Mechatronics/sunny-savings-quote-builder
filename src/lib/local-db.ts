@@ -1,4 +1,4 @@
-// All app data lives on this device (IndexedDB). No server, no internet needed.
+// Catalog and settings live on this device (IndexedDB); customers and quotes are shared in Lovable Cloud.
 // Functions keep the old `({ data })` call shape so screens did not need rewriting.
 import { get, set } from "idb-keyval";
 import seed from "@/data/seed-catalog.json";
@@ -117,24 +117,47 @@ type A<T = object> = { data: T & { pw?: string } };
 
 export const listCatalog = async (_?: A) => [...(await catalog())].sort((a, b) => a.sort - b.sort);
 
-export const listCustomers = async (_?: A) => [...(await customers())].sort((a, b) => b.last_at.localeCompare(a.last_at));
+// Customers and quotes are shared by everyone using the app, so they live in Lovable Cloud.
+const sb = async () => (await import("@/integrations/supabase/client")).supabase;
+const fail = (e: { message: string } | null) => { if (e) throw new Error("تعذر الاتصال بقاعدة البيانات: " + e.message); };
+
+// Quotes and customers saved on this device before sharing existed are uploaded once.
+let pushed: Promise<void> | null = null;
+const pushLocal = () => (pushed ??= (async () => {
+  if (await get<boolean>("rafal:pushed-cloud")) return;
+  const db = await sb();
+  const cu = await customers(), qs = await quotes();
+  if (cu.length) fail((await db.from("customers").upsert(cu.map(({ id, phone, name, city, last_message, last_at, created_at }) => ({ id, phone, name, city, last_message, last_at, created_at })), { onConflict: "phone", ignoreDuplicates: true })).error);
+  const { data: ids } = await db.from("customers").select("id");
+  const known = new Set((ids ?? []).map((r) => r.id));
+  if (qs.length) fail((await db.from("quotes").upsert(qs.map((q) => ({ ...q, customer_id: q.customer_id && known.has(q.customer_id) ? q.customer_id : null, items: q.items as never, updated_at: q.updated_at ?? q.created_at })), { onConflict: "id", ignoreDuplicates: true })).error);
+  await set("rafal:pushed-cloud", true);
+})().catch((e) => { pushed = null; console.error(e); }));
+
+export const listCustomers = async (_?: A): Promise<Customer[]> => {
+  await pushLocal();
+  const { data, error } = await (await sb()).from("customers").select("*").order("last_at", { ascending: false }).limit(1000);
+  fail(error); return (data ?? []) as Customer[];
+};
 
 async function upsertCustomer(phone: string, name?: string | null, city?: string | null, last_message?: string) {
-  const all = await customers();
-  const ex = all.find((c) => c.phone === phone);
+  const db = await sb();
+  const { data: ex, error } = await db.from("customers").select("id").eq("phone", phone).maybeSingle();
+  fail(error);
   if (ex) {
-    if (name) ex.name = name;
-    if (city) ex.city = city;
-    ex.last_at = now();
-    await set(K.cu, all);
+    fail((await db.from("customers").update({ ...(name ? { name } : {}), ...(city ? { city } : {}), last_at: now() }).eq("id", ex.id)).error);
     return ex.id;
   }
-  const c: Customer = { id: uid(), phone, name: name || null, city: city || null, last_message: last_message ?? null, last_at: now(), created_at: now() };
-  await set(K.cu, [c, ...all]);
-  return c.id;
+  const { data: c, error: e2 } = await db.from("customers").insert({ phone, name: name || null, city: city || null, last_message: last_message ?? null }).select("id").single();
+  fail(e2); return c!.id;
 }
 
 export const ensureCustomerByPhone = async ({ data }: A<{ phone: string; name?: string | undefined; city?: string | undefined }>) => ({ id: await upsertCustomer(data.phone, data.name, data.city) });
+
+export const deleteCustomer = async ({ data }: A<{ id: string }>) => {
+  fail((await (await sb()).from("customers").delete().eq("id", data.id)).error);
+  return { ok: true };
+};
 
 export const sendAttachment = async (_: A<{ id: string; text: string; file_name: string; mime: string; b64: string }>): Promise<{ ok: true }> => {
   throw new Error("الإرسال المباشر غير متاح — استخدم زر واتساب");
@@ -175,25 +198,29 @@ export const saveAutoRules = async ({ data }: A<{ key: string; rules: AutoRule[]
 export const saveQuote = async ({ data }: A<{ id?: string | null; customer_id: string | null; customer_name: string | null; phone: string | null; city: string | null; notes: string | null; items: QuoteItem[] }>) => {
   let customer_id = data.customer_id;
   const name = data.customer_name?.trim() || null;
-  if (!customer_id && (name || data.phone?.trim())) customer_id = await upsertCustomer(data.phone?.trim() || `q-${Date.now()}`, name, data.city, "عرض سعر");
-  const all = await quotes();
-  const ex = data.id ? all.find((x) => x.id === data.id) : undefined;
-  if (ex) {
-    Object.assign(ex, { customer_id, customer_name: data.customer_name, phone: data.phone, city: data.city, notes: data.notes, items: data.items, total: data.items.reduce((s, i) => s + i.price * i.qty, 0), updated_at: now() });
-    await set(K.q, [ex, ...all.filter((x) => x !== ex)]);
-    return { id: ex.id, quote_no: ex.quote_no };
+  if (!customer_id && (name || data.phone?.trim())) customer_id = await upsertCustomer(data.phone?.trim() || (name ? "name:" + name : `q-${Date.now()}`), name, data.city, "عرض سعر");
+  const db = await sb();
+  const row = { customer_id, customer_name: data.customer_name, phone: data.phone, city: data.city, notes: data.notes, items: data.items as never, total: data.items.reduce((s, i) => s + i.price * i.qty, 0), updated_at: now() };
+  if (data.id) {
+    const { data: up, error } = await db.from("quotes").update(row).eq("id", data.id).select("id, quote_no").maybeSingle();
+    fail(error);
+    if (up) return up;
   }
   const d = new Date(), p = (n: number) => String(n).padStart(2, "0");
   const quote_no = `RAFAL-Q-${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
-  const q: Quote = { id: uid(), quote_no, customer_id, customer_name: data.customer_name, phone: data.phone, city: data.city, notes: data.notes, items: data.items, total: data.items.reduce((s, i) => s + i.price * i.qty, 0), created_at: now() };
-  await set(K.q, [q, ...all].slice(0, 500));
-  return { id: q.id, quote_no };
+  const { data: q, error } = await db.from("quotes").insert({ ...row, quote_no }).select("id, quote_no").single();
+  fail(error); return q!;
 };
 
-export const listQuotes = async (_?: A) => (await quotes()).slice(0, 500);
+export const listQuotes = async (_?: A): Promise<Quote[]> => {
+  await pushLocal();
+  const { data, error } = await (await sb()).from("quotes").select("*").order("updated_at", { ascending: false }).limit(1000);
+  fail(error);
+  return (data ?? []).map((q) => ({ ...q, total: Number(q.total), items: (q.items ?? []) as unknown as QuoteItem[] }));
+};
 
 export const deleteQuote = async ({ data }: A<{ id: string }>) => {
-  await set(K.q, (await quotes()).filter((q) => q.id !== data.id));
+  fail((await (await sb()).from("quotes").delete().eq("id", data.id)).error);
   return { ok: true };
 };
 

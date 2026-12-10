@@ -5,6 +5,7 @@ import { Moon, Sun } from "lucide-react";
 import { QuoteBuilder } from "@/components/QuoteBuilder";
 import { Catalog } from "@/components/Catalog";
 import { SavedQuotes } from "@/components/SavedQuotes";
+import { Customers } from "@/components/Customers";
 import { BrandMark } from "@/components/BrandMark";
 import { OfflineStatus } from "@/components/OfflineStatus";
 
@@ -28,8 +29,9 @@ function Index() {
 
 function Dashboard() {
   const [dark, setDark] = useState(false);
-  const [tab, setTab] = useState<"quote" | "catalog" | "saved">("quote");
+  const [tab, setTab] = useState<"quote" | "catalog" | "saved" | "customers">("quote");
   const [openId, setOpenId] = useState<string | null>(null);
+  const [newCust, setNewCust] = useState<{ id: string; n: number } | null>(null);
   useEffect(() => { const d = localStorage.getItem("actes_dark") === "1"; setDark(d); document.documentElement.classList.toggle("dark", d); }, []);
   const toggleDark = () => { const d = !dark; setDark(d); localStorage.setItem("actes_dark", d ? "1" : "0"); document.documentElement.classList.toggle("dark", d); };
   const tabCls = (on: boolean) => `rounded-lg px-3 py-1.5 text-sm font-semibold transition ${on ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`;
@@ -46,6 +48,7 @@ function Dashboard() {
             <Button variant="imported" size="imported" className={tabCls(tab === "quote")} onClick={() => setTab("quote")}>عرض سعر</Button>
             <Button variant="imported" size="imported" className={tabCls(tab === "catalog")} onClick={() => setTab("catalog")}>الأصناف</Button>
             <Button variant="imported" size="imported" className={tabCls(tab === "saved")} onClick={() => setTab("saved")}>العروض المحفوظة</Button>
+            <Button variant="imported" size="imported" className={tabCls(tab === "customers")} onClick={() => setTab("customers")}>العملاء</Button>
           </nav>
           <BrandMark className="h-6 shrink-0 md:h-7" />
         </div>
@@ -53,8 +56,9 @@ function Dashboard() {
       <OfflineStatus />
       <main className="mx-auto w-full max-w-7xl flex-1 overflow-x-hidden md:p-5">
         <div className="bg-card md:rounded-2xl md:border md:border-border md:shadow-sm">
-          <div className={tab === "quote" ? "" : "hidden"}><QuoteBuilder pw="local" openQuoteId={openId} onOpened={() => setOpenId(null)} /></div>
+          <div className={tab === "quote" ? "" : "hidden"}><QuoteBuilder key={newCust?.n ?? 0} initialCustomerId={newCust?.id ?? null} pw="local" openQuoteId={openId} onOpened={() => setOpenId(null)} /></div>
           {tab === "catalog" && <Catalog pw="local" />}
+          {tab === "customers" && <Customers onNewQuote={(id) => { setNewCust({ id, n: Date.now() }); setTab("quote"); }} />}
           {tab === "saved" && <SavedQuotes onOpen={(id) => { setOpenId(id); setTab("quote"); }} />}
         </div>
       </main>
