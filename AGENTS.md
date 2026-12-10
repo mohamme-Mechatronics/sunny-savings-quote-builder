@@ -41,4 +41,4 @@ use the editor.
 - List one catalog row in several sections through src/lib/catalog-sections.ts (EXTRA_SECTIONS); never duplicate the row, so the item keeps a single price and a single quote line.
 - HITHIUM racks live in data/catalog/hithium-hv-racks.json as copies of the EVE racks (RACK_HITHIUM_* keys); the racks section splits them with cell buttons via rackCellOk in QuoteBuilder — keeps each cell type a separate quote line.
 - Keep PDF Arabic and English company-name mappings keyed by the same brand selection so both headings change together without changing stationery or other quote content.
-- Customers and quotes live in Lovable Cloud tables (open to anon, no sign-in) via src/lib/local-db.ts; catalog and settings stay on-device — the owner wants quotes/customers shared by every user.
+- Customers and quotes live in Lovable Cloud tables with no browser access; src/lib/local-db.ts reaches them only via src/lib/shared.functions.ts, gated by the shared app password session (gate.server.ts) — shared by every user, protected without accounts.
