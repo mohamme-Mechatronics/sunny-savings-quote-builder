@@ -8,6 +8,7 @@ import { SavedQuotes } from "@/components/SavedQuotes";
 import { Customers } from "@/components/Customers";
 import { BrandMark } from "@/components/BrandMark";
 import { OfflineStatus } from "@/components/OfflineStatus";
+import { PasswordGate } from "@/components/PasswordGate";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  return <Dashboard />;
+  return <PasswordGate><Dashboard /></PasswordGate>;
 }
 
 function Dashboard() {
