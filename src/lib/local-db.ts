@@ -76,6 +76,9 @@ const applyWarranty = (r: CatalogRow): CatalogRow => {
   return { ...r, specs: next, updated_at: now() };
 };
 
+// Items replaced by new keys (e.g. Deye 50K split into one/two battery inputs) leave installed catalogs.
+const RETIRED = new Set(["INV_DEYE_50K_HV3"]);
+
 const applyRenames = (rows: CatalogRow[]) =>
   rows.map(applyWarranty).map((r) => {
     const fix = RENAMES.find((x) => x.key === r.key && x.from.includes(r.name));
@@ -103,8 +106,8 @@ async function catalog(): Promise<CatalogRow[]> {
   const deleted = new Set((await get<string[]>(K.del)) ?? []);
   const have = new Set(v.map((r) => r.key));
   const missing = seedRows().filter((r) => !have.has(r.key) && !deleted.has(r.key));
-  const renamed = applyRenames(v);
-  const changed = renamed.some((r, i) => r !== v[i]);
+  const renamed = applyRenames(v.filter((r) => !RETIRED.has(r.key)));
+  const changed = renamed.length !== v.length || renamed.some((r, i) => r !== v[i]);
   if (!missing.length && !changed) return v;
   const next = [...renamed, ...missing];
   await set(K.cat, next);

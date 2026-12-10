@@ -13,7 +13,12 @@ describe("warranty policy", () => {
     expect(last("BAT_RAFAL_FE24_100")).toBe("الضمان: 3 سنوات");
   });
   it("Deye inverters in USD", () => {
-    expect(rows.find((r) => r.key === "INV_DEYE_50K_HV3")!.price).toBe(4100);
+    expect(rows.find((r) => r.key === "INV_DEYE_50K_HV3")).toBeUndefined();
+    expect(rows.find((r) => r.key === "INV_DEYE_50K_HV3_1IN")!.price).toBe(3600);
+    expect(rows.find((r) => r.key === "INV_DEYE_50K_HV3_2IN")!.price).toBe(3800);
+    expect(rows.find((r) => r.key === "INV_DEYE_80K_HV3")!.price).toBe(5500);
+    expect(rows.find((r) => r.key === "INV_DEYE_100K_HV3")!.price).toBe(7000);
+    expect(rows.find((r) => r.key === "INV_DEYE_125K_HV3")!.price).toBe(7800);
     expect(rows.find((r) => r.key === "INV_DEYE_16K_LV1")!.price).toBe(2050);
   });
 });
