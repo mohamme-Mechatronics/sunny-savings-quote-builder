@@ -247,10 +247,11 @@ export function quoteBody(no: string, cust: { name: string; phone: string; city:
   .qt bdi{unicode-bidi:isolate}
   .qt .head-card{position:relative;width:208mm;height:36mm;margin:0 auto;border:1.2px solid #B5333B;border-radius:4mm;overflow:hidden;background:#fff;break-inside:avoid}
   .qt .brand{position:absolute;top:16%;height:19%;display:flex;align-items:center;font-size:14px;font-weight:800;line-height:1;white-space:nowrap;color:#181818}
-  .qt .brand.ar{display:block;top:10%;height:auto;right:3%;text-align:right}
-  .qt .brand.ar .tag{font-size:9px;font-weight:700;line-height:1.25;margin-top:1.2mm}
-  .qt .brand.ar .tel{font-size:9px;font-weight:700;line-height:1.25;margin-top:.8mm;direction:ltr;unicode-bidi:isolate}
-  .qt .brand.en{left:3%;direction:ltr;font-family:Cairo,sans-serif}
+  .qt .brand.ar,.qt .brand.en{display:block;top:10%;height:auto}
+  .qt .brand .tag{font-size:9px;font-weight:700;line-height:1.25;margin-top:1.2mm}
+  .qt .brand .tel{font-size:9px;font-weight:700;line-height:1.25;margin-top:.8mm}
+  .qt .brand.ar{right:3%;text-align:right}
+  .qt .brand.en{left:3%;direction:ltr;text-align:left;font-family:Cairo,sans-serif}
   .qt .rtlm{direction:rtl;unicode-bidi:isolate;white-space:nowrap}
   .qt .brand b{color:#B5333B;font-weight:800}
   .qt .hdr{width:100%;height:100%;display:block;object-fit:fill}
@@ -286,7 +287,7 @@ export function quoteBody(no: string, cust: { name: string; phone: string; city:
   .qt .ft .meta{border-top:1px solid currentColor;padding:.4mm 1.5mm;font-size:7px;text-align:center}
   .qt .ft .meta-row{display:flex;align-items:center;justify-content:space-between;gap:2mm}
   .qt .ft .meta-row>span{white-space:nowrap}`;
-  const html = `<div class="qt"><div class="head-card"><img class="hdr" src="${o}/files/quote-header.jpg"><div class="brand ar"><div><b>${BRANDS[BRAND]}</b>&nbsp;للتجارة والطاقة المتجددة</div><div class="tag">أنظمة الطاقة الشمسية · الكترونيات · غطاسات · كهربائيات</div><div class="tel">784127775 – 784127774 – 02356987</div></div><div class="brand en"><b>${ENGLISH_BRANDS[BRAND]}</b>&nbsp;Trading &amp; Renewable Energy</div></div>
+  const html = `<div class="qt"><div class="head-card"><img class="hdr" src="${o}/files/quote-header.jpg"><div class="brand ar"><div><b>${BRANDS[BRAND]}</b>&nbsp;للتجارة والطاقة المتجددة</div><div class="tag">أنظمة الطاقة الشمسية · الكترونيات · غطاسات · كهربائيات</div><div class="tel">للتواصل: <span class="ltr">784127775 – 784127774 – 02356987</span></div></div><div class="brand en"><div><b>${ENGLISH_BRANDS[BRAND]}</b>&nbsp;Trading &amp; Renewable Energy</div><div class="tag">Solar Energy Systems · Electronics · Pumps · Electrical Materials</div><div class="tel">Contact: <span class="ltr">784127775 – 784127774 – 02356987</span></div></div></div>
   <table class="info"><colgroup><col style="width:43%"><col style="width:31%"><col style="width:26%"></colgroup><tbody>
   <tr><td class="cd">الأخــوة / ${esc(cust.name || "...........")}</td><td class="ml">عملة العرض :</td><td class="mv">${esc(CURS[CUR.c].name)}</td></tr>
   <tr><td class="cd">الموقع : ${esc(cust.city || "—")}</td><td class="ml">تاريخ عرض السعر :</td><td class="mv">${ltr(date)}</td></tr>
