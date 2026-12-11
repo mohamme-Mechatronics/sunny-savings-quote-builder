@@ -3,6 +3,7 @@
 import { get, set } from "idb-keyval";
 import seed from "@/data/seed-catalog.json";
 import type { AutoRule } from "@/lib/auto-rules";
+import { updateCatalogSpecs } from "@/lib/catalog-spec-updates";
 import { listCustomersFn, ensureCustomerFn, deleteCustomerFn, saveQuoteFn, listQuotesFn, deleteQuoteFn, importLocalFn } from "@/lib/shared.functions";
 
 export type CatalogRow = {
@@ -81,6 +82,9 @@ const RETIRED = new Set(["INV_DEYE_50K_HV3"]);
 
 const applyRenames = (rows: CatalogRow[]) =>
   rows.map(applyWarranty).map((r) => {
+    const updated = updateCatalogSpecs(r);
+    return updated === r ? r : { ...updated, updated_at: now() };
+  }).map((r) => {
     const fix = RENAMES.find((x) => x.key === r.key && x.from.includes(r.name));
     const oldGroupSpec = "مكونات المجموعة: البطاريات فقط؛ صندوق التحكم والقواعد المعدنية أصناف منفصلة";
     const removeGroupSpec = /^RACK_(EVE|HITHIUM)_HV_\d+_MODULES$/.test(r.key)

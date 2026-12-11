@@ -1,5 +1,12 @@
 # Rafal repository import
 
+## Catalog specification corrections
+- [x] Update inverter wording and Deye strings and labels without changing ratings or prices.
+- [x] Remove battery weights, set 314Ah cycles and update existing Bluetooth functions.
+- [x] Remove warranties from rack bases and control boxes.
+- [x] Remove packaging everywhere and cable origin; rename LEADER cables.
+- [x] Verify shipped data, installed-device updates and the catalog screens.
+
 ## Rack cleanup and AL-Jobi PDF heading
 - [x] Remove the group-components specification from EVE/HITHIUM catalogs and already-saved device catalogs.
 - [x] Show rack catalog items directly like inverters, without brand subfolders; preserve all products.
