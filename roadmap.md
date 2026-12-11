@@ -1,5 +1,9 @@
 # Rafal repository import
 
+## Deye specification order
+- [ ] Match all Deye common fields to the low-voltage 20kW sequence, retaining extras and values.
+- [ ] Verify shipped catalogs, installed catalogs and the visible editor.
+
 ## Catalog specification corrections
 - [x] Update inverter wording and Deye strings and labels without changing ratings or prices.
 - [x] Remove battery weights, set 314Ah cycles and update existing Bluetooth functions.

@@ -8,6 +8,29 @@ const STRINGS: Record<string, number> = {
   INV_DEYE_125K_HV3: 20,
 };
 
+// Follow the 20 kW low-voltage model's sequence; retain model-specific extras after it.
+const DEYE_ORDER = [
+  /^موديل\s*:/,
+  /^قدرة تحمل الإنفرتر دخل من الألواح\s*:/,
+  /^الحد الأقصى لجهد الدائرة المفتوحة\s*:/,
+  /^عدد المنظمات\s*:/,
+  /^الحد الأعلى لتيار الألواح لكل MPPT\s*:/,
+  /^مدى الفلتية لكل MPPT\s*:/,
+  /^توافق البطاريات\s*:/,
+  /^فلتية البطاريات\s*:/,
+  /^الحد الأقصى لتيار الشحن(?: والتفريغ)?\s*:/,
+  /^عدد مدخل البطاريات\s*:/,
+  /^الكفاءة\s*:/,
+  /^فلتية الخرج\s*:/,
+  /^نطاق درجة حرارة التشغيل\s*:/,
+  /^نظام حماية ضد الماء\b|^نظام حماية ضد الماء /,
+  /^عدد الـstrings\s*:/,
+];
+function deyeRank(spec: unknown): number {
+  const rank = typeof spec === "string" ? DEYE_ORDER.findIndex((pattern) => pattern.test(spec)) : -1;
+  return rank < 0 ? DEYE_ORDER.length : rank;
+}
+
 // Translate labels, not electrical ratings: each model retains its own values.
 function deyeLine(line: string): string {
   const watts = line.match(/^أقصى قدرة PV Access:\s*([\d.]+) كيلو وات$/);
@@ -64,6 +87,7 @@ export function updateCatalogSpecs<T extends SpecRow>(row: T): T {
     const mppt = specs.findIndex((s) => typeof s === "string" && s.startsWith("عدد المنظمات:"));
     specs.splice(mppt < 0 ? specs.length : mppt + 1, 0, `عدد الـstrings: ${strings}`);
   }
+  if (row.key.startsWith("INV_DEYE_")) specs.sort((a, b) => deyeRank(a) - deyeRank(b));
   const name = row.category === "cables"
     ? row.name.replace(/كابل طاقة شمسية LEADER(?! نحاس مجلفن)/g, "كابل طاقة شمسية LEADER نحاس مجلفن")
     : row.name;

@@ -39,6 +39,7 @@ use the editor.
 - Paint quote stationery from cached data URLs directly onto export canvases at measured image positions; Safari can omit nested images inside SVG foreignObject.
 - Ship new catalog items in both data/catalog/*.json (price source of truth, tested in the user's supplied currency: SAR or explicitly USD) and src/data/seed-catalog.json; local-db adds missing seed rows to an already-installed device and remembers deleted keys so removed items never come back. This preserves supplied prices without double conversion.
 - Apply catalog specification corrections through the shared, idempotent catalog-spec-updates normalizer for both shipped JSON and installed catalogs; preserve prices, unrelated edits and saved quotes.
+- Order Deye specification fields like the low-voltage 20 kW reference model, with model-specific extras afterwards; sorting must not change electrical ratings.
 - List one catalog row in several sections through src/lib/catalog-sections.ts (EXTRA_SECTIONS); never duplicate the row, so the item keeps a single price and a single quote line.
 - HITHIUM racks live in data/catalog/hithium-hv-racks.json as copies of the EVE racks (RACK_HITHIUM_* keys); the racks section splits them with cell buttons via rackCellOk in QuoteBuilder — keeps each cell type a separate quote line.
 - Keep PDF Arabic and English company-name mappings keyed by the same brand selection so both headings change together without changing stationery or other quote content.

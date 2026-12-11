@@ -13,6 +13,23 @@ vi.mock("idb-keyval", () => ({
 const { listCatalog } = await import("@/lib/local-db");
 
 describe.each([["seed", rows], ["source catalogs", sources]] as const)("specification rules in %s", (_label, catalog) => {
+  it("every Deye model follows the 20kW field order, with extras last", () => {
+    const order = [
+      "موديل", "قدرة تحمل الإنفرتر دخل من الألواح", "الحد الأقصى لجهد الدائرة المفتوحة",
+      "عدد المنظمات", "الحد الأعلى لتيار الألواح لكل MPPT", "مدى الفلتية لكل MPPT",
+      "توافق البطاريات", "فلتية البطاريات", "الحد الأقصى لتيار الشحن", "عدد مدخل البطاريات",
+      "الكفاءة", "فلتية الخرج", "نطاق درجة حرارة التشغيل", "نظام حماية ضد الماء",
+    ];
+    const deye = catalog.filter((row) => row.key.startsWith("INV_DEYE_"));
+    expect(deye.length).toBeGreaterThan(0);
+    for (const row of deye) {
+      const ranks = row.specs.map((s) => {
+        const rank = order.findIndex((label) => s.startsWith(label));
+        return rank < 0 ? order.length : rank;
+      });
+      expect(ranks, row.key).toEqual([...ranks].sort((a, b) => a - b));
+    }
+  });
   it.each([
     ["INV_DEYE_50K_HV3_1IN", 8], ["INV_DEYE_50K_HV3_2IN", 8],
     ["INV_DEYE_80K_HV3", 12], ["INV_DEYE_100K_HV3", 20], ["INV_DEYE_125K_HV3", 20],
@@ -61,6 +78,25 @@ describe.each([["seed", rows], ["source catalogs", sources]] as const)("specific
 
 describe("installed catalog corrections", () => {
   beforeEach(() => store.clear());
+  it("reorders an installed Deye catalog without losing any specifications or price", async () => {
+    const row = rows.find((r) => r.key === "INV_DEYE_80K_HV3");
+    if (!row) throw new Error("Missing Deye fixture");
+    const old = { ...row, specs: [...row.specs].reverse(), price: 5432 };
+    store.set("rafal:catalog", [old]);
+    const updated = (await listCatalog()).find((r) => r.key === row.key);
+    expect(updated?.price).toBe(5432);
+    expect([...(updated?.specs as string[])].sort()).toEqual([...row.specs].sort());
+    const spec = updated?.specs as string[];
+    expect(spec.slice(0, 5)).toEqual([
+      "موديل: SUN-80K-SG02HP3-EU-EM6",
+      "قدرة تحمل الإنفرتر دخل من الألواح: 160000 (Wp)",
+      "الحد الأقصى لجهد الدائرة المفتوحة: 1000",
+      "عدد المنظمات: MPPT 6 (سلسلتان لكل MPPT)",
+      "الحد الأعلى لتيار الألواح لكل MPPT: 36 × 6 أمبير",
+    ]);
+    expect(spec.indexOf("نطاق درجة حرارة التشغيل: -40 إلى +60 درجة مئوية")).toBeLessThan(spec.indexOf("نظام حماية ضد الماء IP65"));
+    expect(await listCatalog()).toEqual(await listCatalog());
+  });
   it("corrects old specifications without changing the device price or unrelated edits", async () => {
     const existing = rows.map((r) => ({ ...r, specs: [...r.specs] }));
     const inverter = existing.find((r) => r.key === "INV_DEYE_80K_HV3");
