@@ -8,6 +8,17 @@ const STRINGS: Record<string, number> = {
   INV_DEYE_125K_HV3: 20,
 };
 
+// Parts an assembled unit contains, so a device that already holds the catalog
+// gets the missing lines without losing anything the user typed there.
+const CONTENTS: Record<string, string[]> = {
+  BOX_DC_1G: [
+    "المحتويات: صندوق بلاستيك ووتر بروف 8 خطوط",
+    "المحتويات: حافظة فيوز DC عدد 2",
+    "المحتويات: فيوز DC 32 أمبير عدد 2",
+    "المحتويات: قاطع MCB خطين 32 أمبير",
+  ],
+};
+
 // Follow the 20 kW low-voltage model's sequence; retain model-specific extras after it.
 const DEYE_ORDER = [
   /^موديل\s*:/,
@@ -86,6 +97,11 @@ export function updateCatalogSpecs<T extends SpecRow>(row: T): T {
   if (strings !== undefined) {
     const mppt = specs.findIndex((s) => typeof s === "string" && s.startsWith("عدد المنظمات:"));
     specs.splice(mppt < 0 ? specs.length : mppt + 1, 0, `عدد الـstrings: ${strings}`);
+  }
+  const contents = CONTENTS[row.key];
+  if (contents) {
+    const missing = contents.filter((c) => !specs.some((s) => s === c));
+    if (missing.length) specs = [...specs, ...missing];
   }
   if (row.key.startsWith("INV_DEYE_")) specs.sort((a, b) => deyeRank(a) - deyeRank(b));
   const name = row.category === "cables"

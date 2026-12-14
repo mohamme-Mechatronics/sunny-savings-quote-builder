@@ -74,6 +74,16 @@ describe.each([["seed", rows], ["source catalogs", sources]] as const)("specific
   it("removes battery-only inverter output", () => {
     expect(catalog.filter((r) => r.category === "inverters").flatMap((r) => r.specs).filter((s) => /قدرة الخرج بالبطارية فقط/.test(s))).toEqual([]);
   });
+  it("the assembled DC one-group box lists its parts", () => {
+    const box = catalog.find((r) => r.key === "BOX_DC_1G");
+    if (!box) throw new Error("Missing BOX_DC_1G");
+    for (const part of [
+      "المحتويات: صندوق بلاستيك ووتر بروف 8 خطوط",
+      "المحتويات: حافظة فيوز DC عدد 2",
+      "المحتويات: فيوز DC 32 أمبير عدد 2",
+      "المحتويات: قاطع MCB خطين 32 أمبير",
+    ]) expect(box.specs, part).toContain(part);
+  });
 });
 
 describe("installed catalog corrections", () => {
@@ -118,6 +128,26 @@ describe("installed catalog corrections", () => {
     expect(result.find((r) => r.key === battery.key)?.specs).toEqual(["سعة البطارية: 314 أمبير ساعة", "عدد الدورات: 8000 دورة", "الوظائف الإضافية: بلوتوث _ واي فاي", "الضمان: 3 سنوات"]);
     expect(result.find((r) => r.key === cable.key)?.name).toContain("LEADER نحاس مجلفن");
     expect(result.find((r) => r.key === base.key)?.specs).not.toContain("الضمان: 5 سنوات");
+    expect(await listCatalog()).toEqual(result);
+  });
+  it("adds the assembled box parts to an installed catalog and keeps the device price", async () => {
+    const existing = rows.map((r) => ({ ...r, specs: [...r.specs] }));
+    const box = existing.find((r) => r.key === "BOX_DC_1G");
+    if (!box) throw new Error("Missing BOX_DC_1G fixture");
+    box.specs = ["التيار: DC", "عدد المجموعات: 1"];
+    box.price = 99;
+    store.set("rafal:catalog", existing);
+    const result = await listCatalog();
+    const updated = result.find((r) => r.key === box.key);
+    expect(updated?.price).toBe(99);
+    expect(updated?.specs).toEqual([
+      "التيار: DC",
+      "عدد المجموعات: 1",
+      "المحتويات: صندوق بلاستيك ووتر بروف 8 خطوط",
+      "المحتويات: حافظة فيوز DC عدد 2",
+      "المحتويات: فيوز DC 32 أمبير عدد 2",
+      "المحتويات: قاطع MCB خطين 32 أمبير",
+    ]);
     expect(await listCatalog()).toEqual(result);
   });
   it("keeps normalization idempotent for every shipped row", () => {
